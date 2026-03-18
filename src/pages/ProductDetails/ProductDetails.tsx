@@ -1,18 +1,21 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { Product } from '../../types'
-import { useAppDispatch } from '../../store/hooks'
+import { Product, StoreType } from '../../types'
+import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { addToCart } from '../../store/actions/action'
 import { Endpoints } from '../../constants'
 
 export const ProductDetails = () => {
+    const { list } = useAppSelector((state: StoreType) => state.cart);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
     const [loading, setLoading] = useState(false)
     const { productId } = useParams()
     const dispatch = useAppDispatch()
+    const isProdctInCart = list.some((item) => item.id === selectedProduct?.id)
+console.log(list,selectedProduct,'list',isProdctInCart)
 
     useEffect(() => {
-        if (productId !== null && productId!==undefined) {
+        if (productId !== null && productId !== undefined) {
             fetch(Endpoints.productDetails(productId))
                 .then((res) => {
                     if (!res.ok) throw new Error("Failed to fetch product");
@@ -51,9 +54,11 @@ export const ProductDetails = () => {
                         }
                         <div>{selectedProduct?.description}</div>
                         <div>{selectedProduct?.price}</div>
-                        <button onClick={handleAddToCart}
-                            style={{ padding: "20px", color: 'white', background: 'blue' }}>
-                            Add To Cart</button>
+                        {!isProdctInCart &&
+                            <button onClick={handleAddToCart}
+                                style={{ padding: "20px", color: 'white', background: 'blue' }}>
+                                Add To Cart</button>
+                        }
                     </div>
             }
         </div>

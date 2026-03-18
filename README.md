@@ -1,4 +1,4 @@
-# Getting Started with External Portal - Book Of Business (MFE)
+# Getting Started with Product Management APP
 
  Before running do `npm install` on your local machine. 
 
@@ -13,4 +13,4 @@ Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
 
 The page will reload when you make changes.\
 
-This product I have used reactJs, typescript and react-redux for global state management and local storage for persisting the state when page reloads.Not concentrated on UI related things.Only functionality part covered.
+This product I have used reactJs, typescript and react-redux for global state management and local storage for persisting the state when page reloads.Not concentrated on UI related things.Only functionality part covered.Once we added a product to cart, we couldn't add it again.
