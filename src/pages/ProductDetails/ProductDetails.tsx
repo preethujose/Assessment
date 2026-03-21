@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+
+import { http } from '../../services'
 import { Product, StoreType } from '../../types'
 import { useAppDispatch, useAppSelector } from '../../store/hooks'
 import { addToCart } from '../../store/actions/action'
@@ -9,25 +11,35 @@ export const ProductDetails = () => {
     const { list } = useAppSelector((state: StoreType) => state.cart);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
     const [loading, setLoading] = useState(false)
+    const [error, setError] = useState('')
+
     const { productId } = useParams()
     const dispatch = useAppDispatch()
     const isProdctInCart = list.some((item) => item.id === selectedProduct?.id)
-console.log(list,selectedProduct,'list',isProdctInCart)
 
     useEffect(() => {
+        const getProductDetails = async (id: string) => {
+            try {
+                setLoading(true)
+                const res = await (http.fetchData(Endpoints.productDetails(id)))
+                setSelectedProduct(res)
+            }
+
+            catch (err: unknown) {
+                if (err instanceof Error) {
+                    setError(err.message);
+                } else {
+                    setError("Something went wrong");
+                }
+            }
+            finally{
+                setLoading(false)
+            }
+
+        }
         if (productId !== null && productId !== undefined) {
-            fetch(Endpoints.productDetails(productId))
-                .then((res) => {
-                    if (!res.ok) throw new Error("Failed to fetch product");
-                    return res.json();
-                })
-                .then((data) => {
-                    setSelectedProduct(data);
-                })
-                .catch((err) => {
-                    console.error(err);
-                })
-                .finally(() => setLoading(false));
+            getProductDetails(productId)
+
         }
     }, [productId])
 

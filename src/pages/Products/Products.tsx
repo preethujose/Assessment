@@ -1,29 +1,38 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom'
-import { Product } from '../../types';
+
+import { http } from '../../services'
+import {  Product } from '../../types';
 import { Endpoints } from '../../constants';
 
 
 export const Products: React.FC = () => {
     const [list, setList] = useState<Product[]>([])
     const [loading, setLoading] = useState(false)
+    const [error, setError] = useState('')
     const navigate = useNavigate()
+
     useEffect(() => {
-        fetch(Endpoints.productList).then((response) => {
-            if (!response.ok) {
-                throw new Error("Failed to fetch data");
-            }
-            return response.json();
-        })
-            .then((data) => {
+        const fetchProducts = async () => {
+            try {
+                setLoading(true);
+
+                const data = await http.fetchData(Endpoints.productList);
                 setList(data.products);
+            } catch (err: unknown) {
+                if (err instanceof Error) {
+                    setError(err.message);
+                } else {
+                    setError("Something went wrong");
+                }
+            } finally {
                 setLoading(false);
-            })
-            .catch((err) => {
-                setList(err.message);
-                setLoading(false);
-            });
-    }, [])
+            }
+        };
+
+        fetchProducts();
+    }, []);
+
     return (
         <div>
             <h1>Products</h1>
